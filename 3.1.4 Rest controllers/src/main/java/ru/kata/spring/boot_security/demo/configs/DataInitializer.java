@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import javax.annotation.PostConstruct;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Component
@@ -24,44 +25,56 @@ public class DataInitializer {
 
     @PostConstruct
     public void init() {
-        // Проверяем, есть ли уже пользователи
-        if (userService.findByUsername("admin") != null || userService.findByUsername("user") != null) {
-            System.out.println("===== Пользователи уже существуют, пропускаем инициализацию =====");
-            return;
+        System.out.println("===== ИНИЦИАЛИЗАЦИЯ ДАННЫХ =====");
+
+        // Создаем роли, если их нет
+        List<Role> adminRoles = roleRepository.findByName("ROLE_ADMIN");
+        Role adminRole;
+        if (adminRoles.isEmpty()) {
+            adminRole = new Role("ROLE_ADMIN");
+            adminRole = roleRepository.save(adminRole);
+            System.out.println("Создана роль ADMIN");
+        } else {
+            adminRole = adminRoles.get(0);
+            System.out.println("Роль ADMIN уже существует");
         }
 
-        // 1. Сначала создаем и сохраняем роли в БД
-        Role adminRole = new Role("ROLE_ADMIN");
-        Role userRole = new Role("ROLE_USER");
+        List<Role> userRoles = roleRepository.findByName("ROLE_USER");
+        Role userRole;
+        if (userRoles.isEmpty()) {
+            userRole = new Role("ROLE_USER");
+            userRole = roleRepository.save(userRole);
+            System.out.println("Создана роль USER");
+        } else {
+            userRole = userRoles.get(0);
+            System.out.println("Роль USER уже существует");
+        }
 
-        roleRepository.save(adminRole);
-        roleRepository.save(userRole);
+        // Проверяем, есть ли уже админ
+        if (userService.findByEmail("admin@mail.ru") == null) {
+            User admin = new User("admin", "admin", 35, "admin@mail.ru", "admin");
+            Set<Role> adminRolesSet = new HashSet<>();
+            adminRolesSet.add(adminRole);
+            adminRolesSet.add(userRole);
+            admin.setRoles(adminRolesSet);
+            userService.save(admin);
+            System.out.println("Создан админ: admin@mail.ru");
+        } else {
+            System.out.println("Админ уже существует");
+        }
 
-        System.out.println("===== Роли созданы =====");
+        // Проверяем, есть ли уже пользователь
+        if (userService.findByEmail("user@mail.ru") == null) {
+            User user = new User("user", "user", 30, "user@mail.ru", "user");
+            Set<Role> userRolesSet = new HashSet<>();
+            userRolesSet.add(userRole);
+            user.setRoles(userRolesSet);
+            userService.save(user);
+            System.out.println("Создан пользователь: user@mail.ru");
+        } else {
+            System.out.println("Пользователь уже существует");
+        }
 
-        // 2. Получаем сохраненные роли из БД (с ID)
-        Role savedAdminRole = roleRepository.findByName("ROLE_ADMIN").orElseThrow();
-        Role savedUserRole = roleRepository.findByName("ROLE_USER").orElseThrow();
-
-        // 3. Создаем админа
-        User admin = new User("Admin", "Adminov", 30, "admin", "admin");
-        Set<Role> adminRoles = new HashSet<>();
-        adminRoles.add(savedAdminRole);
-        adminRoles.add(savedUserRole);
-        admin.setRoles(adminRoles);
-
-        // 4. Создаем пользователя
-        User user = new User("User", "Userov", 25, "user", "user");
-        Set<Role> userRoles = new HashSet<>();
-        userRoles.add(savedUserRole);
-        user.setRoles(userRoles);
-
-        // 5. Сохраняем пользователей (роли уже есть в БД)
-        userService.save(admin);
-        userService.save(user);
-
-        System.out.println("===== Данные инициализированы =====");
-        System.out.println("Admin: admin/admin (роли: ADMIN, USER)");
-        System.out.println("User: user/user (роль: USER)");
+        System.out.println("===== ИНИЦИАЛИЗАЦИЯ ЗАВЕРШЕНА =====");
     }
 }

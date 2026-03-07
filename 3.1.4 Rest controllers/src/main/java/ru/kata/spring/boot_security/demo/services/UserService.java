@@ -6,7 +6,7 @@ import java.util.List;
 public interface UserService {
     List<User> findAll();
     User findById(Long id);
-    User findByUsername(String username);
+    User findByEmail(String email);
     void save(User user);
     void update(Long id, User user);
     void delete(Long id);

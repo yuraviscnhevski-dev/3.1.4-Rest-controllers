@@ -46,19 +46,12 @@ public class AdminController {
     @PostMapping("/new")
     public String createUser(@ModelAttribute("user") User user,
                              @RequestParam(value = "roles", required = false) List<Long> roleIds) {
-
-        System.out.println("========== СОЗДАНИЕ НОВОГО ПОЛЬЗОВАТЕЛЯ ==========");
-        System.out.println("Полученные roleIds: " + roleIds);
-
         if (roleIds != null && !roleIds.isEmpty()) {
             Set<Role> roles = new HashSet<>(roleRepository.findAllById(roleIds));
             user.setRoles(roles);
-            System.out.println("Установлены роли: " + roles);
         } else {
             user.setRoles(new HashSet<>());
-            System.out.println("Роли не выбраны");
         }
-
         userService.save(user);
         return "redirect:/admin";
     }
@@ -73,22 +66,21 @@ public class AdminController {
     public String updateUser(@PathVariable("id") Long id,
                              @ModelAttribute("user") User user,
                              @RequestParam(value = "roles", required = false) List<Long> roleIds) {
-
-        System.out.println("========== РЕДАКТИРОВАНИЕ ПОЛЬЗОВАТЕЛЯ ==========");
-        System.out.println("ID пользователя: " + id);
-        System.out.println("Полученные roleIds: " + roleIds);
-
         if (roleIds != null && !roleIds.isEmpty()) {
             Set<Role> roles = new HashSet<>(roleRepository.findAllById(roleIds));
             user.setRoles(roles);
-            System.out.println("Установлены роли: " + roles);
         } else {
             user.setRoles(new HashSet<>());
-            System.out.println("Роли не выбраны");
         }
-
         userService.update(id, user);
         return "redirect:/admin";
+    }
+
+    @GetMapping("/delete/{id}")
+    public String confirmDelete(@PathVariable("id") Long id, Model model) {
+        model.addAttribute("user", userService.findById(id));
+        model.addAttribute("users", userService.findAll());
+        return "delete";
     }
 
     @PostMapping("/delete/{id}")

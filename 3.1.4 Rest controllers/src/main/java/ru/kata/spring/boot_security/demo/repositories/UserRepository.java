@@ -7,6 +7,5 @@ import java.util.Optional;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
-    Optional<User> findByUsername(String username);  // Только этот метод!
-    // УДАЛИ findByEmail - его нет в классе User!
+    Optional<User> findByEmail(String email);
 }

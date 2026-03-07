@@ -26,9 +26,27 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 
     @Override
     @Transactional(readOnly = true)
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        return userRepository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        System.out.println("========== ПОПЫТКА ВХОДА ==========");
+        System.out.println("Email для поиска: '" + email + "'");
+
+        try {
+            User user = userRepository.findByEmail(email)
+                    .orElseThrow(() -> new UsernameNotFoundException("User not found: " + email));
+
+            System.out.println("✅ Пользователь найден:");
+            System.out.println("   ID: " + user.getId());
+            System.out.println("   Email: " + user.getEmail());
+            System.out.println("   FirstName: " + user.getFirstName());
+            System.out.println("   LastName: " + user.getLastName());
+            System.out.println("   Password (hash): " + user.getPassword());
+            System.out.println("   Roles: " + user.getRoles());
+
+            return user;
+        } catch (Exception e) {
+            System.out.println("❌ Ошибка: " + e.getMessage());
+            throw e;
+        }
     }
 
     @Override
@@ -45,8 +63,8 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 
     @Override
     @Transactional(readOnly = true)
-    public User findByUsername(String username) {
-        return userRepository.findByUsername(username).orElse(null);
+    public User findByEmail(String email) {
+        return userRepository.findByEmail(email).orElse(null);
     }
 
     @Override
@@ -61,10 +79,10 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     public void update(Long id, User updatedUser) {
         User user = findById(id);
         if (user != null) {
-            user.setName(updatedUser.getName());
+            user.setFirstName(updatedUser.getFirstName());
             user.setLastName(updatedUser.getLastName());
             user.setAge(updatedUser.getAge());
-            user.setUsername(updatedUser.getUsername());
+            user.setEmail(updatedUser.getEmail());
 
             if (updatedUser.getPassword() != null && !updatedUser.getPassword().isEmpty()) {
                 user.setPassword(passwordEncoder.encode(updatedUser.getPassword()));

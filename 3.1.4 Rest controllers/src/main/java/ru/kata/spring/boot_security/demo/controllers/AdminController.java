@@ -5,6 +5,7 @@ import ru.kata.spring.boot_security.demo.models.User;
 import ru.kata.spring.boot_security.demo.repositories.RoleRepository;
 import ru.kata.spring.boot_security.demo.services.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -32,14 +33,18 @@ public class AdminController {
     }
 
     @GetMapping
-    public String adminPanel(Model model) {
+    public String adminPanel(Model model, @AuthenticationPrincipal User currentUser) {
         model.addAttribute("users", userService.findAll());
+        model.addAttribute("currentUser", currentUser);
+        model.addAttribute("showDeleteModal", false);
+        model.addAttribute("userToDelete", null);
         return "admin";
     }
 
     @GetMapping("/new")
-    public String newUser(Model model) {
+    public String newUser(Model model, @AuthenticationPrincipal User currentUser) {
         model.addAttribute("user", new User());
+        model.addAttribute("currentUser", currentUser);
         return "new";
     }
 
@@ -77,10 +82,13 @@ public class AdminController {
     }
 
     @GetMapping("/delete/{id}")
-    public String confirmDelete(@PathVariable("id") Long id, Model model) {
-        model.addAttribute("user", userService.findById(id));
+    public String confirmDelete(@PathVariable("id") Long id, Model model,
+                                @AuthenticationPrincipal User currentUser) {
         model.addAttribute("users", userService.findAll());
-        return "delete";
+        model.addAttribute("currentUser", currentUser);
+        model.addAttribute("showDeleteModal", true);
+        model.addAttribute("userToDelete", userService.findById(id));
+        return "admin"; // Возвращаем admin.html с модалкой
     }
 
     @PostMapping("/delete/{id}")

@@ -6,225 +6,88 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
     body {
-      background-color: #f5f5f5;
-    }
-    .navbar {
-      background-color: #343a40 !important;
-      padding: 10px 20px;
-    }
-    .navbar-brand {
-      color: white;
-      font-size: 20px;
-      font-weight: 500;
-    }
-    .navbar .text-white {
-      color: #fff !important;
-      margin-right: 15px;
-    }
-    .container {
-      max-width: 600px;
-      margin: 30px auto;
-    }
-    .card {
-      border: none;
-      border-radius: 10px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    }
-    .card-header {
-      background-color: #ffc107;
-      color: #333;
-      border-radius: 10px 10px 0 0 !important;
-      padding: 15px 20px;
-    }
-    .card-header h4 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 500;
-    }
-    .card-body {
-      padding: 30px;
-    }
-    .info-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 25px;
-    }
-    .info-table td {
-      padding: 10px;
-      border: 1px solid #dee2e6;
-    }
-    .info-table td:first-child {
-      font-weight: 500;
-      width: 30%;
       background-color: #f8f9fa;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
     }
-    .info-table td:last-child {
-      width: 70%;
-    }
-    .form-group {
-      margin-bottom: 20px;
-    }
-    label {
+    /* фиксируем модалку по центру, как будто она открыта поверх /admin */
+    .modal.show.d-block {
       display: block;
-      margin-bottom: 5px;
-      color: #333;
-      font-size: 14px;
-      font-weight: 500;
     }
-    input[type="text"],
-    input[type="number"],
-    input[type="email"],
-    input[type="password"] {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid #ddd;
-      border-radius: 5px;
-      font-size: 14px;
-      background-color: #f9f9f9;
-    }
-    .role-checkbox {
-      margin: 5px 0;
-    }
-    .role-checkbox input {
-      margin-right: 10px;
-    }
-    .btn-close {
-      background-color: #6c757d;
-      border: none;
-      padding: 10px 30px;
-      border-radius: 5px;
-      color: white;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-block;
-    }
-    .btn-edit {
-      background-color: #ffc107;
-      border: none;
-      padding: 10px 30px;
-      border-radius: 5px;
-      color: #333;
-      cursor: pointer;
-      font-weight: 500;
-    }
-    .btn-close:hover {
-      background-color: #5a6268;
-    }
-    .btn-edit:hover {
-      background-color: #e0a800;
-    }
-    .btn-outline-light {
-      border: 1px solid #fff;
-      color: #fff;
-      padding: 5px 15px;
-      border-radius: 5px;
-      text-decoration: none;
-    }
-    .btn-outline-light:hover {
-      background-color: rgba(255,255,255,0.1);
-    }
-    .d-flex {
-      display: flex;
-      gap: 10px;
-      justify-content: flex-end;
+    .modal-dialog {
+      margin-top: 80px;
     }
   </style>
 </head>
 <body>
-<nav class="navbar navbar-dark">
-  <div class="d-flex justify-content-between w-100">
-    <span class="navbar-brand">Admin panel</span>
-    <div>
-      <span class="text-white" th:text="${user.email} + ' with roles: ' + ${#strings.listJoin(user.roles, ' ')}"></span>
-      <form th:action="@{/logout}" method="post" class="d-inline">
-        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-        <button type="submit" class="btn btn-outline-light">Logout</button>
-      </form>
-    </div>
-  </div>
-</nav>
 
-<div class="container">
-  <div class="card">
-    <div class="card-header">
-      <h4>Edit user</h4>
-    </div>
-    <div class="card-body">
-      <!-- Таблица с информацией о пользователе -->
-      <table class="info-table">
-        <tr>
-          <td>ID</td>
-          <td th:text="${user.id}"></td>
-        </tr>
-        <tr>
-          <td>First name</td>
-          <td th:text="${user.firstName}"></td>
-        </tr>
-        <tr>
-          <td>Last name</td>
-          <td th:text="${user.lastName}"></td>
-        </tr>
-        <tr>
-          <td>Age</td>
-          <td th:text="${user.age}"></td>
-        </tr>
-        <tr>
-          <td>Email</td>
-          <td th:text="${user.email}"></td>
-        </tr>
-      </table>
+<!-- Модальное окно Edit user -->
+<div class="modal fade show d-block" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
 
-      <!-- Форма редактирования -->
-      <form th:action="@{/admin/edit/{id}(id=${user.id})}" th:object="${user}" method="post">
-        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-        <input type="hidden" th:field="*{id}" />
+      <div class="modal-header">
+        <h5 class="modal-title">Edit user</h5>
+      </div>
 
-        <div class="form-group">
-          <label>First name</label>
-          <input type="text" th:field="*{firstName}" required>
-        </div>
+      <div class="modal-body">
+        <form th:action="@{/admin/edit/{id}(id=${user.id})}" th:object="${user}" method="post">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+          <input type="hidden" th:field="*{id}" />
 
-        <div class="form-group">
-          <label>Last name</label>
-          <input type="text" th:field="*{lastName}" required>
-        </div>
-
-        <div class="form-group">
-          <label>Age</label>
-          <input type="number" th:field="*{age}" required>
-        </div>
-
-        <div class="form-group">
-          <label>Email</label>
-          <input type="email" th:field="*{email}" required>
-        </div>
-
-        <div class="form-group">
-          <label>Password</label>
-          <input type="password" th:field="*{password}" placeholder="Leave blank to keep current">
-        </div>
-
-        <div class="form-group">
-          <label>Role</label>
-          <div th:each="role : ${allRoles}" class="role-checkbox">
-            <input type="checkbox"
-                   name="roles"
-                   th:value="${role.id}"
-                   th:id="'role' + ${role.id}"
-                   th:checked="${user.roles.contains(role)}">
-            <label th:for="'role' + ${role.id}"
-                   th:text="${role.name.replace('ROLE_','')}"
-                   style="display: inline; font-weight: normal;"></label>
+          <div class="mb-3">
+            <label class="form-label">ID</label>
+            <input type="text" class="form-control" th:value="${user.id}" readonly>
           </div>
-        </div>
 
-        <div class="d-flex">
-          <a th:href="@{/admin}" class="btn-close">Close</a>
-          <button type="submit" class="btn-edit">Edit</button>
-        </div>
-      </form>
+          <div class="mb-3">
+            <label class="form-label">First name</label>
+            <input type="text" th:field="*{firstName}" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Last name</label>
+            <input type="text" th:field="*{lastName}" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Age</label>
+            <input type="number" th:field="*{age}" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" th:field="*{email}" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" th:field="*{password}" class="form-control">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Role</label>
+            <select name="roles" multiple class="form-select">
+              <option th:each="role : ${allRoles}"
+                      th:value="${role.id}"
+                      th:text="${role.name.replace('ROLE_','')}"
+                      th:selected="${user.roles.contains(role)}"></option>
+            </select>
+          </div>
+
+          <div class="modal-footer">
+            <a th:href="@{/admin}" class="btn btn-secondary">Close</a>
+            <button type="submit" class="btn btn-primary">Edit</button>
+          </div>
+        </form>
+      </div>
+
     </div>
   </div>
 </div>
+
+<!-- Подложка, как у настоящего Bootstrap-модала -->
+<div class="modal-backdrop fade show"></div>
+
 </body>
 </html>

@@ -9,137 +9,117 @@
             background-color: #f8f9fa;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         }
-        .navbar {
-            background-color: #343a40 !important;
-            padding: 12px 20px;
+        .sidebar {
+            min-width: 200px;
+            max-width: 200px;
+            background-color: #fff;
+            border-right: 1px solid #dee2e6;
+            padding-top: 20px;
         }
-        .navbar-brand {
-            color: white;
-            font-size: 20px;
-            font-weight: 500;
+        .sidebar .nav-link {
+            border-radius: 0;
         }
-        .container {
-            max-width: 900px;
-            margin: 40px auto;
+        .sidebar .nav-link.active {
+            background-color: #0d6efd;
+            color: #fff;
+        }
+        .content-wrapper {
+            padding: 25px 30px;
+        }
+        .page-title {
+            font-size: 32px;
+            font-weight: 400;
+            margin-bottom: 20px;
+            color: #343a40;
         }
         .card {
             border: none;
-            border-radius: 10px;
-            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
-            overflow: hidden;
+            border-radius: 0;
+            box-shadow: none;
         }
         .card-header {
-            background-color: #17a2b8;
-            color: white;
-            padding: 15px 25px;
-            border-bottom: none;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
         }
         .card-header h3 {
             margin: 0;
-            font-size: 20px;
+            font-size: 18px;
             font-weight: 500;
-        }
-        .card-body {
-            padding: 0;
-            background: white;
         }
         .info-table {
             width: 100%;
-            border-collapse: collapse;
         }
         .info-table th {
             background-color: #343a40;
-            color: white;
-            padding: 12px 15px;
-            font-weight: 500;
-            font-size: 14px;
-            text-align: left;
-        }
-        .info-table td {
-            padding: 12px 15px;
-            border-bottom: 1px solid #dee2e6;
-            font-size: 14px;
-        }
-        .info-table tr:last-child td {
-            border-bottom: none;
-        }
-        .info-table tr:nth-child(even) {
-            background-color: #f8f9fa;
+            color: #fff;
         }
         .role-badge {
             display: inline-block;
-            background-color: #17a2b8;
+            background-color: #0d6efd;
             color: white;
-            padding: 4px 10px;
+            padding: 2px 8px;
             border-radius: 4px;
             font-size: 12px;
             font-weight: 500;
         }
-        .btn-outline-light {
-            border: 1px solid #fff;
-            color: #fff;
-            padding: 5px 15px;
-            border-radius: 4px;
-            text-decoration: none;
-            font-size: 14px;
-            background: transparent;
-        }
-        .btn-outline-light:hover {
-            background-color: rgba(255,255,255,0.1);
-        }
-        .text-white {
-            color: #fff !important;
-        }
-        .me-3 {
-            margin-right: 15px;
-        }
     </style>
 </head>
 <body>
-<nav class="navbar navbar-dark">
+<nav class="navbar navbar-dark bg-dark px-3">
     <div class="d-flex justify-content-between w-100 align-items-center">
-        <span class="navbar-brand">User information-page</span>
-        <div class="d-flex align-items-center">
-            <span class="text-white me-3" th:text="${user.email} + ' with roles: ' + ${#strings.listJoin(user.roles, ' ')}"></span>
-            <form th:action="@{/logout}" method="post" class="d-inline">
-                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
-                <button type="submit" class="btn-outline-light">Logout</button>
-            </form>
-        </div>
+        <span class="navbar-text text-white">
+            <span th:text="${user.email}"></span>
+            <span> with roles: </span>
+            <span th:text="${#strings.listJoin(user.roles, ' ')}"></span>
+        </span>
+        <form th:action="@{/logout}" method="post" class="mb-0">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+        </form>
     </div>
 </nav>
 
-<div class="container">
-    <div class="card">
-        <div class="card-header">
-            <h3>About user</h3>
-        </div>
-        <div class="card-body">
-            <table class="info-table">
-                <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>First Name</th>
-                    <th>Last Name</th>
-                    <th>Age</th>
-                    <th>Email</th>
-                    <th>Role</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr>
-                    <td th:text="${user.id}"></td>
-                    <td th:text="${user.firstName}"></td>
-                    <td th:text="${user.lastName}"></td>
-                    <td th:text="${user.age}"></td>
-                    <td th:text="${user.email}"></td>
-                    <td>
-                                <span th:each="role : ${user.roles}" class="role-badge"
-                                      th:text="${role.name.replace('ROLE_','')}"></span>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
+<div class="d-flex">
+    <div class="sidebar">
+        <nav class="nav flex-column nav-pills">
+            <a class="nav-link active" href="/user">User</a>
+        </nav>
+    </div>
+
+    <div class="flex-grow-1 content-wrapper">
+        <h1 class="page-title">User information-page</h1>
+
+        <div class="card">
+            <div class="card-header">
+                <h3>About user</h3>
+            </div>
+            <div class="card-body p-0">
+                <table class="table mb-0 info-table">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Age</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td th:text="${user.id}"></td>
+                        <td th:text="${user.firstName}"></td>
+                        <td th:text="${user.lastName}"></td>
+                        <td th:text="${user.age}"></td>
+                        <td th:text="${user.email}"></td>
+                        <td>
+                                    <span th:each="role : ${user.roles}" class="role-badge me-1"
+                                          th:text="${role.name.replace('ROLE_','')}"></span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>

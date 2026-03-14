@@ -38,6 +38,8 @@ public class AdminController {
         model.addAttribute("currentUser", currentUser);
         model.addAttribute("showDeleteModal", false);
         model.addAttribute("userToDelete", null);
+        model.addAttribute("showEditModal", false);
+        model.addAttribute("editUser", null);
         return "admin";
     }
 
@@ -62,14 +64,22 @@ public class AdminController {
     }
 
     @GetMapping("/edit/{id}")
-    public String editUser(@PathVariable("id") Long id, Model model) {
-        model.addAttribute("user", userService.findById(id));
-        return "edit";
+    public String editUser(@PathVariable("id") Long id,
+                           Model model,
+                           @AuthenticationPrincipal User currentUser) {
+        model.addAttribute("users", userService.findAll());
+        model.addAttribute("currentUser", currentUser);
+        model.addAttribute("showEditModal", true);
+        model.addAttribute("editUser", userService.findById(id));
+        // Сбрасываем флаг удаления, если был
+        model.addAttribute("showDeleteModal", false);
+        model.addAttribute("userToDelete", null);
+        return "admin";
     }
 
     @PostMapping("/edit/{id}")
     public String updateUser(@PathVariable("id") Long id,
-                             @ModelAttribute("user") User user,
+                             @ModelAttribute("editUser") User user,
                              @RequestParam(value = "roles", required = false) List<Long> roleIds) {
         if (roleIds != null && !roleIds.isEmpty()) {
             Set<Role> roles = new HashSet<>(roleRepository.findAllById(roleIds));
@@ -88,7 +98,10 @@ public class AdminController {
         model.addAttribute("currentUser", currentUser);
         model.addAttribute("showDeleteModal", true);
         model.addAttribute("userToDelete", userService.findById(id));
-        return "admin"; // Возвращаем admin.html с модалкой
+        // Сбрасываем флаг редактирования
+        model.addAttribute("showEditModal", false);
+        model.addAttribute("editUser", null);
+        return "admin";
     }
 
     @PostMapping("/delete/{id}")

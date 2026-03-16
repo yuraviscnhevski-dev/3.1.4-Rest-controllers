@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <title>User information-page</title>
@@ -82,6 +83,8 @@
 <div class="d-flex">
     <div class="sidebar">
         <nav class="nav flex-column nav-pills">
+            <!-- Ссылка на Admin видна только пользователям с ролью ADMIN -->
+            <a class="nav-link" sec:authorize="hasRole('ADMIN')" href="/admin">Admin</a>
             <a class="nav-link active" href="/user">User</a>
         </nav>
     </div>
@@ -113,8 +116,8 @@
                         <td th:text="${user.age}"></td>
                         <td th:text="${user.email}"></td>
                         <td>
-                                    <span th:each="role : ${user.roles}" class="role-badge me-1"
-                                          th:text="${role.name.replace('ROLE_','')}"></span>
+                            <span th:each="role : ${user.roles}" class="role-badge me-1"
+                                  th:text="${role.name.replace('ROLE_','')}"></span>
                         </td>
                     </tr>
                     </tbody>
